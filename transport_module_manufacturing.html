@@ -1,0 +1,751 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { display: flex; flex-direction: column; min-height: 600px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 28px; height: 28px; background: #1a3a5c; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo i { color: #fff; font-size: 15px; }
+  .app-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .app-sub { font-size: 12px; color: var(--color-text-secondary); }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+  .badge-live { font-size: 11px; background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+  .nav { display: flex; gap: 2px; padding: 8px 20px 0; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .nav-tab { font-size: 13px; padding: 7px 14px; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--color-text-secondary); border: 0.5px solid transparent; border-bottom: none; transition: all 0.15s; }
+  .nav-tab:hover { color: var(--color-text-primary); background: var(--color-background-secondary); }
+  .nav-tab.active { color: var(--color-text-primary); background: var(--color-background-primary); border-color: var(--color-border-tertiary); position: relative; bottom: -1px; font-weight: 500; }
+  .content { flex: 1; padding: 16px 20px; background: var(--color-background-tertiary); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .kpi-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .kpi-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .kpi-sub.up { color: #15803d; }
+  .kpi-sub.down { color: #dc2626; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .card-header { padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px; }
+  .card-title i { font-size: 15px; color: var(--color-text-secondary); }
+  .card-body { padding: 0; }
+  .table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .table th { padding: 8px 14px; text-align: left; font-weight: 500; font-size: 11px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); text-transform: uppercase; letter-spacing: 0.04em; background: var(--color-background-secondary); }
+  .table td { padding: 10px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: var(--color-background-secondary); cursor: pointer; }
+  .status-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .status-pill.in-transit { background: #dbeafe; color: #1d4ed8; }
+  .status-pill.delivered { background: #dcfce7; color: #15803d; }
+  .status-pill.scheduled { background: #fef9c3; color: #a16207; }
+  .status-pill.maintenance { background: #fee2e2; color: #dc2626; }
+  .status-pill.idle { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .action-btn { font-size: 11px; padding: 4px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: 5px; background: transparent; color: var(--color-text-primary); cursor: pointer; transition: all 0.15s; }
+  .action-btn:hover { background: var(--color-background-secondary); }
+  .primary-btn { font-size: 12px; padding: 7px 14px; background: #1a3a5c; color: #fff; border: none; border-radius: var(--border-radius-md); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+  .primary-btn:hover { background: #15304f; }
+  .primary-btn:active { transform: scale(0.98); }
+  .danger-btn { font-size: 12px; padding: 7px 14px; background: #dc2626; color: #fff; border: none; border-radius: var(--border-radius-md); cursor: pointer; transition: all 0.15s; }
+  .danger-btn:hover { background: #b91c1c; }
+  .map-area { position: relative; height: 220px; background: #e8f0f8; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); overflow: hidden; }
+  .map-svg { width: 100%; height: 100%; }
+  .vehicle-icon { cursor: pointer; }
+  .vehicle-icon:hover circle { stroke-width: 3; }
+  .timeline-item { display: flex; gap: 10px; padding: 10px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: flex-start; }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .tl-success { background: #16a34a; }
+  .tl-info { background: #2563eb; }
+  .tl-warn { background: #d97706; }
+  .tl-text { font-size: 12px; color: var(--color-text-primary); }
+  .tl-time { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .form-row { display: flex; gap: 10px; padding: 12px 16px; }
+  .form-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 11px; color: var(--color-text-secondary); font-weight: 500; }
+  .form-group input, .form-group select { width: 100%; font-size: 12px; padding: 7px 10px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .modal { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); width: 420px; max-width: 95vw; }
+  .modal-header { padding: 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 14px; font-weight: 500; }
+  .modal-body { padding: 16px; }
+  .modal-footer { padding: 12px 16px; border-top: 0.5px solid var(--color-border-tertiary); display: flex; justify-content: flex-end; gap: 8px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .detail-item label { font-size: 11px; color: var(--color-text-secondary); display: block; margin-bottom: 2px; }
+  .detail-item span { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .section-full { margin-bottom: 16px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .toast { position: fixed; bottom: 16px; right: 16px; background: #1a3a5c; color: #fff; padding: 10px 16px; border-radius: var(--border-radius-md); font-size: 12px; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+  .chip { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--color-background-secondary); color: var(--color-text-secondary); margin-right: 4px; }
+  .route-stop { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
+  .route-stop-num { width: 20px; height: 20px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 10px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .route-line { width: 2px; height: 20px; background: var(--color-border-tertiary); margin-left: 9px; }
+  .empty-state { padding: 40px 20px; text-align: center; color: var(--color-text-secondary); font-size: 13px; }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo"><i class="ti ti-truck" aria-hidden="true"></i></div>
+      <div>
+        <div class="app-title">Transport Management</div>
+        <div class="app-sub">Nexus Manufacturing Co.</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge-live"><i class="ti ti-circle-filled" style="font-size:8px"></i> Live</span>
+      <span style="font-size:12px;color:var(--color-text-secondary)" id="clock"></span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-tab active" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+    <div class="nav-tab" onclick="switchTab('fleet')"><i class="ti ti-truck" aria-hidden="true"></i> Fleet</div>
+    <div class="nav-tab" onclick="switchTab('deliveries')"><i class="ti ti-package" aria-hidden="true"></i> Deliveries</div>
+    <div class="nav-tab" onclick="switchTab('schedule')"><i class="ti ti-calendar" aria-hidden="true"></i> Schedule</div>
+    <div class="nav-tab" onclick="switchTab('reports')"><i class="ti ti-chart-bar" aria-hidden="true"></i> Reports</div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="tab-content active" id="tab-dashboard">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-label">Active Vehicles</div><div class="kpi-value">8</div><div class="kpi-sub up"><i class="ti ti-arrow-up" style="font-size:10px"></i> 2 more than yesterday</div></div>
+        <div class="kpi"><div class="kpi-label">Today's Deliveries</div><div class="kpi-value" id="kpi-del">14</div><div class="kpi-sub">of 18 scheduled</div></div>
+        <div class="kpi"><div class="kpi-label">On-Time Rate</div><div class="kpi-value">91%</div><div class="kpi-sub up"><i class="ti ti-arrow-up" style="font-size:10px"></i> +3% vs last week</div></div>
+        <div class="kpi"><div class="kpi-label">Fuel Efficiency</div><div class="kpi-value">7.2km</div><div class="kpi-sub">per litre avg</div></div>
+      </div>
+
+      <div class="two-col section-full">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-map-pin"></i> Live Vehicle Tracking</span>
+            <span style="font-size:11px;color:var(--color-text-secondary)">Updated 1m ago</span>
+          </div>
+          <div class="map-area">
+            <svg class="map-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+              <!-- Road grid -->
+              <rect width="400" height="220" fill="#e8f0f8"/>
+              <line x1="0" y1="70" x2="400" y2="70" stroke="#d0dcea" stroke-width="8"/>
+              <line x1="0" y1="150" x2="400" y2="150" stroke="#d0dcea" stroke-width="8"/>
+              <line x1="100" y1="0" x2="100" y2="220" stroke="#d0dcea" stroke-width="8"/>
+              <line x1="220" y1="0" x2="220" y2="220" stroke="#d0dcea" stroke-width="8"/>
+              <line x1="320" y1="0" x2="320" y2="220" stroke="#d0dcea" stroke-width="8"/>
+              <!-- Road center lines -->
+              <line x1="0" y1="70" x2="400" y2="70" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/>
+              <line x1="0" y1="150" x2="400" y2="150" stroke="white" stroke-width="1.5" stroke-dasharray="10,8"/>
+              <!-- Factory block -->
+              <rect x="34" y="18" width="54" height="36" rx="4" fill="#b8cfe0"/>
+              <text x="61" y="40" text-anchor="middle" font-size="7" fill="#2a4a6a" font-family="var(--font-sans)">FACTORY</text>
+              <!-- Location markers -->
+              <circle cx="155" cy="115" r="5" fill="#fbbf24"/>
+              <text x="162" y="119" font-size="8" fill="#92400e" font-family="var(--font-sans)">Warehouse A</text>
+              <circle cx="285" cy="50" r="5" fill="#fbbf24"/>
+              <text x="292" y="54" font-size="8" fill="#92400e" font-family="var(--font-sans)">Client B</text>
+              <circle cx="360" cy="175" r="5" fill="#fbbf24"/>
+              <text x="340" y="200" font-size="8" fill="#92400e" font-family="var(--font-sans)">Depot C</text>
+
+              <!-- Vehicle routes (dotted) -->
+              <path d="M90 45 Q155 70 155 110" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
+              <path d="M90 45 Q200 55 280 50" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
+              <path d="M155 115 Q260 140 360 170" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
+
+              <!-- Vehicles -->
+              <g class="vehicle-icon" onclick="showVehicleDetail('TRK-01')" style="cursor:pointer">
+                <circle cx="125" cy="78" r="10" fill="#2563eb" stroke="white" stroke-width="1.5"/>
+                <text x="125" y="82" text-anchor="middle" font-size="8" fill="white" font-weight="600" font-family="var(--font-sans)">T1</text>
+              </g>
+              <g class="vehicle-icon" onclick="showVehicleDetail('TRK-02')" style="cursor:pointer">
+                <circle cx="210" cy="47" r="10" fill="#16a34a" stroke="white" stroke-width="1.5"/>
+                <text x="210" y="51" text-anchor="middle" font-size="8" fill="white" font-weight="600" font-family="var(--font-sans)">T2</text>
+              </g>
+              <g class="vehicle-icon" onclick="showVehicleDetail('TRK-04')" style="cursor:pointer">
+                <circle cx="260" cy="148" r="10" fill="#d97706" stroke="white" stroke-width="1.5"/>
+                <text x="260" y="152" text-anchor="middle" font-size="8" fill="white" font-weight="600" font-family="var(--font-sans)">T4</text>
+              </g>
+              <g class="vehicle-icon" onclick="showVehicleDetail('TRK-06')" style="cursor:pointer">
+                <circle cx="330" cy="150" r="10" fill="#7c3aed" stroke="white" stroke-width="1.5"/>
+                <text x="330" y="154" text-anchor="middle" font-size="8" fill="white" font-weight="600" font-family="var(--font-sans)">T6</text>
+              </g>
+              <!-- Idle vehicle at factory -->
+              <g class="vehicle-icon" onclick="showVehicleDetail('TRK-03')">
+                <circle cx="70" cy="80" r="8" fill="#94a3b8" stroke="white" stroke-width="1.5"/>
+                <text x="70" y="84" text-anchor="middle" font-size="7" fill="white" font-weight="600" font-family="var(--font-sans)">T3</text>
+              </g>
+
+              <!-- Legend -->
+              <circle cx="10" cy="200" r="5" fill="#2563eb"/>
+              <text x="18" y="204" font-size="7" fill="#64748b" font-family="var(--font-sans)">In-Transit</text>
+              <circle cx="80" cy="200" r="5" fill="#94a3b8"/>
+              <text x="88" y="204" font-size="7" fill="#64748b" font-family="var(--font-sans)">Idle</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-activity"></i> Recent Activity</span>
+          </div>
+          <div class="card-body">
+            <div class="timeline-item">
+              <div class="timeline-dot tl-success"></div>
+              <div><div class="tl-text">TRK-02 delivered Order #4821 to Client Sharma Steel</div><div class="tl-time">10:42 AM — 3 min ago</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot tl-info"></div>
+              <div><div class="tl-text">TRK-04 departed Warehouse A with 3 pallets</div><div class="tl-time">10:29 AM — 16 min ago</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot tl-warn"></div>
+              <div><div class="tl-text">TRK-06 delayed — traffic on NH-27. ETA revised to 12:30</div><div class="tl-time">10:15 AM — 30 min ago</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot tl-success"></div>
+              <div><div class="tl-text">TRK-01 departed factory. En route to Warehouse A</div><div class="tl-time">09:55 AM — 50 min ago</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot tl-info"></div>
+              <div><div class="tl-text">TRK-05 maintenance check completed. Ready for dispatch</div><div class="tl-time">09:30 AM — 1h 15m ago</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-full">
+        <div class="card-header">
+          <span class="card-title"><i class="ti ti-package"></i> Today's Active Deliveries</span>
+          <button class="primary-btn" onclick="openScheduleModal()"><i class="ti ti-plus"></i> Schedule Delivery</button>
+        </div>
+        <div class="card-body">
+          <table class="table">
+            <thead><tr><th>Order ID</th><th>Vehicle</th><th>Destination</th><th>Load</th><th>Departed</th><th>ETA</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="delivery-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLEET TAB -->
+    <div class="tab-content" id="tab-fleet">
+      <div class="card section-full">
+        <div class="card-header">
+          <span class="card-title"><i class="ti ti-truck"></i> Fleet Overview</span>
+          <button class="primary-btn" onclick="openAddVehicleModal()"><i class="ti ti-plus"></i> Add Vehicle</button>
+        </div>
+        <div class="card-body">
+          <table class="table">
+            <thead><tr><th>Vehicle ID</th><th>Driver</th><th>Type</th><th>Capacity</th><th>Fuel</th><th>Odometer</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="fleet-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-chart-pie"></i> Fleet Status</span></div>
+          <div class="card-body" style="padding:16px">
+            <div id="fleet-status-bars"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-tool"></i> Next Maintenance</span></div>
+          <div class="card-body" style="padding:12px 16px">
+            <div id="maintenance-list"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-gas-station"></i> Fuel Levels</span></div>
+          <div class="card-body" style="padding:12px 16px">
+            <div id="fuel-levels"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELIVERIES TAB -->
+    <div class="tab-content" id="tab-deliveries">
+      <div class="card section-full">
+        <div class="card-header">
+          <span class="card-title"><i class="ti ti-package"></i> All Deliveries</span>
+          <div style="display:flex;gap:8px">
+            <select id="filter-status" onchange="renderDeliveries()" style="font-size:12px;padding:6px 10px">
+              <option value="">All Status</option>
+              <option value="In Transit">In Transit</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Scheduled">Scheduled</option>
+            </select>
+            <button class="primary-btn" onclick="openScheduleModal()"><i class="ti ti-plus"></i> New Delivery</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <table class="table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Vehicle</th><th>Origin</th><th>Destination</th><th>Items</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="all-deliveries-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE TAB -->
+    <div class="tab-content" id="tab-schedule">
+      <div class="two-col">
+        <div class="card section-full">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-calendar"></i> Upcoming Schedule</span>
+            <button class="primary-btn" onclick="openScheduleModal()"><i class="ti ti-plus"></i> Add</button>
+          </div>
+          <div class="card-body" id="schedule-list"></div>
+        </div>
+        <div class="card section-full">
+          <div class="card-header"><span class="card-title"><i class="ti ti-route"></i> Route Planner</span></div>
+          <div class="card-body" style="padding:16px">
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Select Vehicle</label>
+              <select id="route-vehicle" style="font-size:12px;padding:7px 10px;width:100%"></select>
+            </div>
+            <div id="route-stops"></div>
+            <button class="action-btn" style="margin-top:8px;width:100%;text-align:center" onclick="addRouteStop()"><i class="ti ti-plus"></i> Add Stop</button>
+            <button class="primary-btn" style="margin-top:10px;width:100%;justify-content:center" onclick="optimizeRoute()"><i class="ti ti-route"></i> Optimize Route ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div class="tab-content" id="tab-reports">
+      <div class="kpi-row" style="margin-bottom:16px">
+        <div class="kpi"><div class="kpi-label">Total Trips (Month)</div><div class="kpi-value">142</div><div class="kpi-sub up">+12% vs last month</div></div>
+        <div class="kpi"><div class="kpi-label">Tonnes Delivered</div><div class="kpi-value">847</div><div class="kpi-sub">tonnes this month</div></div>
+        <div class="kpi"><div class="kpi-label">Avg Delivery Time</div><div class="kpi-value">3.4h</div><div class="kpi-sub down">+0.3h vs target</div></div>
+        <div class="kpi"><div class="kpi-label">Cost per km</div><div class="kpi-value">₹18.4</div><div class="kpi-sub up">-₹1.2 vs last month</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-chart-bar"></i> Deliveries This Week</span></div>
+          <div class="card-body" style="padding:16px">
+            <svg viewBox="0 0 320 140" width="100%" style="overflow:visible">
+              <defs><linearGradient id="bargrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a3a5c"/><stop offset="100%" stop-color="#2e6ba8"/></linearGradient></defs>
+              <line x1="30" y1="10" x2="30" y2="120" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+              <line x1="30" y1="120" x2="310" y2="120" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+              <text x="10" y="123" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">0</text>
+              <text x="10" y="88" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">10</text>
+              <text x="10" y="55" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">20</text>
+              <text x="10" y="22" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">30</text>
+              <line x1="30" y1="85" x2="310" y2="85" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="4,3"/>
+              <line x1="30" y1="52" x2="310" y2="52" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="4,3"/>
+              <line x1="30" y1="19" x2="310" y2="19" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="4,3"/>
+              <g>
+                <rect x="44" y="55" width="26" height="65" rx="3" fill="url(#bargrad)"/>
+                <text x="57" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Mon</text>
+              </g>
+              <g>
+                <rect x="84" y="42" width="26" height="78" rx="3" fill="url(#bargrad)"/>
+                <text x="97" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Tue</text>
+              </g>
+              <g>
+                <rect x="124" y="72" width="26" height="48" rx="3" fill="url(#bargrad)"/>
+                <text x="137" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Wed</text>
+              </g>
+              <g>
+                <rect x="164" y="35" width="26" height="85" rx="3" fill="url(#bargrad)"/>
+                <text x="177" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Thu</text>
+              </g>
+              <g>
+                <rect x="204" y="48" width="26" height="72" rx="3" fill="url(#bargrad)"/>
+                <text x="217" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Fri</text>
+              </g>
+              <g>
+                <rect x="244" y="78" width="26" height="42" rx="3" fill="#b8cfe0"/>
+                <text x="257" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Sat</text>
+              </g>
+              <g>
+                <rect x="284" y="95" width="26" height="25" rx="3" fill="#b8cfe0"/>
+                <text x="297" y="133" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)" font-family="var(--font-sans)">Sun</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-map-pin"></i> Top Delivery Routes</span></div>
+          <div class="card-body" style="padding:12px 16px">
+            <div id="top-routes-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Modal</span>
+      <button class="action-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const vehicles = [
+  {id:'TRK-01',driver:'Rajesh Kumar',type:'Heavy Truck',capacity:'15T',fuel:72,odometer:'84,210 km',status:'In Transit',nextService:'2,000 km'},
+  {id:'TRK-02',driver:'Sunil Mehta',type:'Medium Truck',capacity:'8T',fuel:58,odometer:'62,450 km',status:'In Transit',nextService:'5,500 km'},
+  {id:'TRK-03',driver:'Anand Singh',type:'Heavy Truck',capacity:'15T',fuel:91,odometer:'31,890 km',status:'Idle',nextService:'8,100 km'},
+  {id:'TRK-04',driver:'Kiran Verma',type:'Light Van',capacity:'3T',fuel:45,odometer:'18,320 km',status:'In Transit',nextService:'1,200 km'},
+  {id:'TRK-05',driver:'Deepak Rao',type:'Medium Truck',capacity:'8T',fuel:100,odometer:'55,770 km',status:'Idle',nextService:'6,300 km'},
+  {id:'TRK-06',driver:'Pradeep Joshi',type:'Heavy Truck',capacity:'12T',fuel:33,odometer:'97,550 km',status:'In Transit',nextService:'850 km'},
+  {id:'TRK-07',driver:'—',type:'Light Van',capacity:'3T',fuel:22,odometer:'44,120 km',status:'Maintenance',nextService:'N/A'},
+  {id:'TRK-08',driver:'Manoj Tiwari',type:'Medium Truck',capacity:'8T',fuel:68,odometer:'28,600 km',status:'Idle',nextService:'9,400 km'},
+];
+
+let deliveries = [
+  {id:'ORD-4821',customer:'Sharma Steel',vehicle:'TRK-02',origin:'Factory',dest:'Raipur Depot',items:'Steel coils × 4',date:'Today',eta:'10:40 AM',status:'Delivered'},
+  {id:'ORD-4822',customer:'Gupta Fabricators',vehicle:'TRK-01',origin:'Factory',dest:'Warehouse A',items:'Rolled sheets × 12',date:'Today',eta:'11:30 AM',status:'In Transit'},
+  {id:'ORD-4823',customer:'NexBuild Ltd',vehicle:'TRK-04',origin:'Warehouse A',dest:'Nagpur Plant',items:'Angles × 8',date:'Today',eta:'01:15 PM',status:'In Transit'},
+  {id:'ORD-4824',customer:'Tata Projects',vehicle:'TRK-06',origin:'Factory',dest:'Pune Site',items:'Beams × 6',date:'Today',eta:'12:30 PM',status:'In Transit'},
+  {id:'ORD-4825',customer:'Lakshmi Infra',vehicle:'TRK-03',origin:'Factory',dest:'Hyderabad WH',items:'Pipes × 20',date:'Tomorrow',eta:'09:00 AM',status:'Scheduled'},
+  {id:'ORD-4826',customer:'Apex Constructions',vehicle:'TRK-08',origin:'Factory',dest:'Indore Hub',items:'Wire rods × 15',date:'Tomorrow',eta:'10:30 AM',status:'Scheduled'},
+  {id:'ORD-4820',customer:'Bharat Steel',vehicle:'TRK-05',origin:'Factory',dest:'Bhopal Store',items:'Flat bars × 9',date:'Yesterday',eta:'—',status:'Delivered'},
+  {id:'ORD-4819',customer:'Modi Alloys',vehicle:'TRK-02',origin:'Factory',dest:'Jabalpur Depot',items:'Billets × 7',date:'Yesterday',eta:'—',status:'Delivered'},
+];
+
+let routeStops = ['Factory','Warehouse A'];
+
+function statusPill(s){
+  const map={'In Transit':'in-transit','Delivered':'delivered','Scheduled':'scheduled','Maintenance':'maintenance','Idle':'idle'};
+  return `<span class="status-pill ${map[s]||'idle'}"><span class="dot"></span>${s}</span>`;
+}
+
+function renderDeliveryTable(){
+  const tbody = document.getElementById('delivery-table-body');
+  if(!tbody) return;
+  const active = deliveries.filter(d=>d.date==='Today');
+  tbody.innerHTML = active.map(d=>`<tr onclick="showDeliveryDetail('${d.id}')">
+    <td><strong>${d.id}</strong></td>
+    <td>${d.vehicle}</td>
+    <td>${d.dest}</td>
+    <td><span class="chip">${d.items}</span></td>
+    <td style="color:var(--color-text-secondary)">${d.date}</td>
+    <td>${d.eta}</td>
+    <td>${statusPill(d.status)}</td>
+    <td><button class="action-btn" onclick="event.stopPropagation();showDeliveryDetail('${d.id}')">View</button></td>
+  </tr>`).join('');
+}
+
+function renderFleetTable(){
+  const tbody = document.getElementById('fleet-table-body');
+  if(!tbody) return;
+  tbody.innerHTML = vehicles.map(v=>`<tr onclick="showVehicleDetail('${v.id}')">
+    <td><strong>${v.id}</strong></td>
+    <td>${v.driver}</td>
+    <td>${v.type}</td>
+    <td>${v.capacity}</td>
+    <td>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:${v.fuel}%;background:${v.fuel<30?'#dc2626':v.fuel<60?'#d97706':'#16a34a'}"></div></div>
+        <span style="font-size:11px;color:var(--color-text-secondary)">${v.fuel}%</span>
+      </div>
+    </td>
+    <td style="color:var(--color-text-secondary)">${v.odometer}</td>
+    <td>${statusPill(v.status)}</td>
+    <td><button class="action-btn" onclick="event.stopPropagation();showVehicleDetail('${v.id}')">Details</button></td>
+  </tr>`).join('');
+}
+
+function renderDeliveries(){
+  const tbody = document.getElementById('all-deliveries-body');
+  if(!tbody) return;
+  const filter = document.getElementById('filter-status')?.value||'';
+  const filtered = filter ? deliveries.filter(d=>d.status===filter) : deliveries;
+  tbody.innerHTML = filtered.map(d=>`<tr onclick="showDeliveryDetail('${d.id}')">
+    <td><strong>${d.id}</strong></td>
+    <td>${d.customer}</td>
+    <td>${d.vehicle}</td>
+    <td>${d.origin}</td>
+    <td>${d.dest}</td>
+    <td><span class="chip">${d.items}</span></td>
+    <td style="color:var(--color-text-secondary)">${d.date}</td>
+    <td>${statusPill(d.status)}</td>
+    <td><button class="action-btn" onclick="event.stopPropagation();showDeliveryDetail('${d.id}')">View</button></td>
+  </tr>`).join('');
+}
+
+function renderSchedule(){
+  const el = document.getElementById('schedule-list');
+  if(!el) return;
+  const upcoming = deliveries.filter(d=>d.status==='Scheduled'||d.status==='In Transit');
+  el.innerHTML = upcoming.map(d=>`<div class="timeline-item" onclick="showDeliveryDetail('${d.id}')" style="cursor:pointer">
+    <div class="timeline-dot ${d.status==='Scheduled'?'tl-warn':'tl-info'}"></div>
+    <div style="flex:1">
+      <div class="tl-text"><strong>${d.id}</strong> — ${d.customer}</div>
+      <div class="tl-time">${d.vehicle} → ${d.dest} · ETA ${d.eta} · ${d.date}</div>
+    </div>
+    ${statusPill(d.status)}
+  </div>`).join('');
+
+  const rv = document.getElementById('route-vehicle');
+  if(rv) rv.innerHTML = vehicles.map(v=>`<option value="${v.id}">${v.id} — ${v.driver}</option>`).join('');
+  renderRouteStops();
+}
+
+function renderRouteStops(){
+  const el = document.getElementById('route-stops');
+  if(!el) return;
+  el.innerHTML = routeStops.map((s,i)=>`
+    <div class="route-stop">
+      <div class="route-stop-num">${i+1}</div>
+      <input type="text" value="${s}" onchange="routeStops[${i}]=this.value" style="flex:1;font-size:12px;padding:6px 10px"/>
+      ${i>0?`<button class="action-btn" style="padding:4px 7px" onclick="removeRouteStop(${i})"><i class="ti ti-x"></i></button>`:''}
+    </div>
+    ${i<routeStops.length-1?'<div class="route-line" style="margin-left:9px"></div>':''}
+  `).join('');
+}
+
+function addRouteStop(){
+  routeStops.push('');
+  renderRouteStops();
+}
+function removeRouteStop(i){
+  routeStops.splice(i,1);
+  renderRouteStops();
+}
+function optimizeRoute(){
+  showToast('Route optimization sent to AI — ETA in 10 seconds ↗');
+}
+
+function renderFleetStats(){
+  const counts = {idle:0,transit:0,maintenance:0};
+  vehicles.forEach(v=>{
+    if(v.status==='Idle') counts.idle++;
+    else if(v.status==='In Transit') counts.transit++;
+    else if(v.status==='Maintenance') counts.maintenance++;
+  });
+  const total = vehicles.length;
+  const el = document.getElementById('fleet-status-bars');
+  if(!el) return;
+  el.innerHTML = [
+    {label:'In Transit',count:counts.transit,color:'#2563eb'},
+    {label:'Idle',count:counts.idle,color:'#94a3b8'},
+    {label:'Maintenance',count:counts.maintenance,color:'#dc2626'},
+  ].map(r=>`<div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+      <span style="color:var(--color-text-secondary)">${r.label}</span>
+      <span style="font-weight:500">${r.count} / ${total}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(r.count/total*100)}%;background:${r.color}"></div></div>
+  </div>`).join('');
+
+  const ml = document.getElementById('maintenance-list');
+  if(ml){
+    const sorted = [...vehicles].filter(v=>v.status!=='Maintenance').sort((a,b)=>parseInt(a.nextService.replace(/\D/g,''))-parseInt(b.nextService.replace(/\D/g,'')));
+    ml.innerHTML = sorted.slice(0,5).map(v=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div><div style="font-size:12px;font-weight:500">${v.id}</div><div style="font-size:11px;color:var(--color-text-secondary)">${v.driver}</div></div>
+      <span style="font-size:12px;color:${parseInt(v.nextService.replace(/\D/g,''))<2000?'#dc2626':'var(--color-text-secondary)'}">${v.nextService}</span>
+    </div>`).join('');
+  }
+
+  const fl = document.getElementById('fuel-levels');
+  if(fl){
+    fl.innerHTML = vehicles.map(v=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0">
+      <span style="font-size:11px;width:54px;color:var(--color-text-secondary)">${v.id}</span>
+      <div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${v.fuel}%;background:${v.fuel<30?'#dc2626':v.fuel<60?'#d97706':'#16a34a'}"></div></div>
+      <span style="font-size:11px;width:32px;text-align:right;color:${v.fuel<30?'#dc2626':'var(--color-text-secondary)'}">${v.fuel}%</span>
+    </div>`).join('');
+  }
+
+  const trl = document.getElementById('top-routes-list');
+  if(trl){
+    const routes = [
+      {from:'Factory',to:'Warehouse A',trips:38,dist:'45km'},
+      {from:'Factory',to:'Nagpur Plant',trips:24,dist:'312km'},
+      {from:'Warehouse A',to:'Pune Site',trips:18,dist:'148km'},
+      {from:'Factory',to:'Hyderabad WH',trips:15,dist:'558km'},
+      {from:'Warehouse A',to:'Indore Hub',trips:11,dist:'243km'},
+    ];
+    trl.innerHTML = routes.map((r,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="width:20px;height:20px;border-radius:50%;background:#1a3a5c;color:#fff;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:500">${r.from} → ${r.to}</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">${r.dist} · ${r.trips} trips</div>
+      </div>
+    </div>`).join('');
+  }
+}
+
+function showVehicleDetail(id){
+  const v = vehicles.find(x=>x.id===id);
+  if(!v) return;
+  document.getElementById('modal-title').textContent = `${v.id} — Vehicle Details`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:14px">
+      <div class="detail-item"><label>Driver</label><span>${v.driver}</span></div>
+      <div class="detail-item"><label>Type</label><span>${v.type}</span></div>
+      <div class="detail-item"><label>Capacity</label><span>${v.capacity}</span></div>
+      <div class="detail-item"><label>Odometer</label><span>${v.odometer}</span></div>
+      <div class="detail-item"><label>Status</label><span>${v.status}</span></div>
+      <div class="detail-item"><label>Next Service</label><span>${v.nextService}</span></div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px">Fuel Level</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${v.fuel}%;background:${v.fuel<30?'#dc2626':v.fuel<60?'#d97706':'#16a34a'}"></div></div>
+        <span style="font-size:13px;font-weight:500">${v.fuel}%</span>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">Active Delivery</div>
+    ${deliveries.filter(d=>d.vehicle===id&&d.status==='In Transit').map(d=>`<div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:12px"><strong>${d.id}</strong> → ${d.dest} · ETA ${d.eta}</div>`).join('')||'<div style="font-size:12px;color:var(--color-text-secondary)">No active delivery</div>'}
+  `;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="action-btn" onclick="showToast('Dispatch alert sent to ${v.id}');closeModal()"><i class="ti ti-bell"></i> Alert Driver</button>
+    <button class="primary-btn" onclick="showToast('${v.id} assigned to new route');closeModal()"><i class="ti ti-route"></i> Assign Route</button>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function showDeliveryDetail(id){
+  const d = deliveries.find(x=>x.id===id);
+  if(!d) return;
+  document.getElementById('modal-title').textContent = `${d.id} — Delivery Details`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:14px">
+      <div class="detail-item"><label>Customer</label><span>${d.customer}</span></div>
+      <div class="detail-item"><label>Vehicle</label><span>${d.vehicle}</span></div>
+      <div class="detail-item"><label>Origin</label><span>${d.origin}</span></div>
+      <div class="detail-item"><label>Destination</label><span>${d.dest}</span></div>
+      <div class="detail-item"><label>Items</label><span>${d.items}</span></div>
+      <div class="detail-item"><label>Date</label><span>${d.date}</span></div>
+      <div class="detail-item"><label>ETA</label><span>${d.eta}</span></div>
+      <div class="detail-item"><label>Status</label><span>${statusPill(d.status)}</span></div>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `
+    ${d.status!=='Delivered'?`<button class="primary-btn" style="background:#16a34a" onclick="markDelivered('${d.id}')"><i class="ti ti-check"></i> Mark Delivered</button>`:''}
+    <button class="action-btn" onclick="showToast('Tracking link copied');closeModal()"><i class="ti ti-share"></i> Share Tracking</button>
+    <button class="action-btn" onclick="closeModal()">Close</button>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function markDelivered(id){
+  const d = deliveries.find(x=>x.id===id);
+  if(d){ d.status='Delivered'; d.eta='—'; }
+  closeModal();
+  showToast(`${id} marked as delivered`);
+  renderAll();
+  const kpi = document.getElementById('kpi-del');
+  if(kpi) kpi.textContent = deliveries.filter(x=>x.date==='Today'&&x.status==='Delivered').length;
+}
+
+function openScheduleModal(){
+  document.getElementById('modal-title').textContent='Schedule New Delivery';
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>Order ID</label><input id="new-oid" placeholder="ORD-XXXX"/></div>
+      <div class="form-group"><label>Customer</label><input id="new-cust" placeholder="Customer name"/></div>
+      <div class="form-group"><label>Vehicle</label><select id="new-veh">${vehicles.filter(v=>v.status==='Idle').map(v=>`<option value="${v.id}">${v.id} — ${v.driver}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Date</label><select id="new-date"><option>Today</option><option>Tomorrow</option></select></div>
+      <div class="form-group"><label>Origin</label><input id="new-origin" value="Factory"/></div>
+      <div class="form-group"><label>Destination</label><input id="new-dest" placeholder="Delivery destination"/></div>
+      <div class="form-group"><label>Items</label><input id="new-items" placeholder="e.g. Steel coils × 4"/></div>
+      <div class="form-group"><label>ETA</label><input id="new-eta" placeholder="e.g. 02:30 PM"/></div>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML=`
+    <button class="action-btn" onclick="closeModal()">Cancel</button>
+    <button class="primary-btn" onclick="submitSchedule()"><i class="ti ti-check"></i> Schedule</button>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function submitSchedule(){
+  const oid = document.getElementById('new-oid').value.trim()||'ORD-XXXX';
+  const cust = document.getElementById('new-cust').value.trim()||'Unknown';
+  const veh = document.getElementById('new-veh').value;
+  const date = document.getElementById('new-date').value;
+  const origin = document.getElementById('new-origin').value.trim()||'Factory';
+  const dest = document.getElementById('new-dest').value.trim()||'TBD';
+  const items = document.getElementById('new-items').value.trim()||'—';
+  const eta = document.getElementById('new-eta').value.trim()||'TBD';
+  deliveries.unshift({id:oid,customer:cust,vehicle:veh,origin,dest,items,date,eta,status:'Scheduled'});
+  closeModal();
+  showToast(`Delivery ${oid} scheduled successfully`);
+  renderAll();
+}
+
+function openAddVehicleModal(){
+  document.getElementById('modal-title').textContent='Add New Vehicle';
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>Vehicle ID</label><input id="av-id" placeholder="TRK-XX"/></div>
+      <div class="form-group"><label>Driver Name</label><input id="av-driver" placeholder="Driver name"/></div>
+      <div class="form-group"><label>Type</label><select id="av-type"><option>Heavy Truck</option><option>Medium Truck</option><option>Light Van</option></select></div>
+      <div class="form-group"><label>Capacity</label><input id="av-cap" placeholder="e.g. 10T"/></div>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML=`
+    <button class="action-btn" onclick="closeModal()">Cancel</button>
+    <button class="primary-btn" onclick="submitAddVehicle()"><i class="ti ti-check"></i> Add Vehicle</button>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function submitAddVehicle(){
+  const id = document.getElementById('av-id').value.trim()||'TRK-XX';
+  const driver = document.getElementById('av-driver').value.trim()||'Unassigned';
+  const type = document.getElementById('av-type').value;
+  const cap = document.getElementById('av-cap').value.trim()||'—';
+  vehicles.push({id,driver,type,capacity:cap,fuel:100,odometer:'0 km',status:'Idle',nextService:'10,000 km'});
+  closeModal();
+  showToast(`${id} added to fleet`);
+  renderFleetTable();
+  renderFleetStats();
+}
+
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal')) document.getElementById('modal').style.display='none';
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function switchTab(name){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.nav-tab[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if(name==='fleet'){renderFleetTable();renderFleetStats();}
+  if(name==='deliveries'){renderDeliveries();}
+  if(name==='schedule'){renderSchedule();}
+}
+
+function renderAll(){
+  renderDeliveryTable();
+  renderDeliveries();
+  renderSchedule();
+}
+
+function updateClock(){
+  const el=document.getElementById('clock');
+  if(el) el.textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+renderDeliveryTable();
+renderFleetStats();
+updateClock();
+setInterval(updateClock,1000);
+</script>
